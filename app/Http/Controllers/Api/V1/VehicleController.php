@@ -53,4 +53,15 @@ class VehicleController extends APIController
             ->response()
             ->setStatusCode(Response::HTTP_CREATED);
     }
+
+    /**
+     * DELETE /api/v1/vehicles/{vehicle}
+     * Deletes the vehicle.
+     */
+    public function destroy(Vehicle $vehicle)
+    {
+        $vehicle->delete();
+
+        return $this->ok('Vehicle successfully deleted');
+    }
 }
