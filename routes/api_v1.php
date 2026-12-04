@@ -17,6 +17,6 @@ Route::middleware('auth:api')->group(function () {
         Route::get('me', [AuthController::class, 'me']);
         Route::post('refresh', [AuthController::class, 'refresh']);
     });
-
-    Route::apiResource('vehicles', VehicleController::class)->only(['index']);
+    // GET /vehicles (list) and GET /vehicles/{vehicle} (one vehicle)
+    Route::apiResource('vehicles', VehicleController::class)->only(['index', 'show']);
 });
