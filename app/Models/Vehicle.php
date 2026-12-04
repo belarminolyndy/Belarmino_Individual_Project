@@ -16,8 +16,8 @@ class Vehicle extends Model
      * The user who wrote the vehicle. Each vehicle belongs to one user,
      * found through the user_id column.
      */
-    public function author(): BelongsTo
+    public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(User::class);
     }
 }

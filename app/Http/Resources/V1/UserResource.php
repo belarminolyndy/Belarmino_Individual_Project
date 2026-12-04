@@ -4,6 +4,7 @@ namespace App\Http\Resources\V1;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Http\Resources\V1\VehicleResource;
 
 /**
  * Transforms a User model into the JSON structure our API returns.
@@ -26,6 +27,9 @@ class UserResource extends JsonResource
                     'updatedAt' => $this->updated_at,
                 ]),
             ],
+            
+            // The vehicles array, present only when requested with ?include=vehicles
+            'includes' => VehicleResource::collection($this->whenLoaded('vehicles')),
 
             // Link to this user
             'links' => [

@@ -4,6 +4,7 @@ namespace App\Http\Resources\V1;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Http\Resources\V1\UserResource;
 
 /**
  * Transforms a Vehicle model into the JSON structure our API returns.
@@ -46,6 +47,9 @@ class VehicleResource extends JsonResource
                     ],
                 ],
             ],
+
+            // The author data, present only when requested with ?include=author
+            'includes' => new UserResource($this->whenLoaded('user')),
 
             // Link to this vehicle
             'links' => [
