@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\VehicleController;
 use App\Http\Controllers\Api\V1\AuthorsController;
+use App\Http\Controllers\Api\V1\UserVehiclesController;
 use Illuminate\Support\Facades\Route;
 
 // Public routes: no token needed
@@ -24,4 +25,7 @@ Route::middleware('auth:api')->group(function () {
 
     // Authors are read only: list and show
     Route::apiResource('authors', AuthorsController::class)->only(['index', 'show']);
+
+    // Vehicles of one user
+    Route::apiResource('users.vehicles', UserVehiclesController::class)->only(['index']);
 });
