@@ -26,6 +26,9 @@ Route::middleware('auth:api')->group(function () {
     // PUT replaces the whole vehicle (our own method name: replace)
     Route::put('vehicles/{vehicle}', [VehicleController::class, 'replace']);
 
+    // PATCH updates only the supplied vehicle fields
+    Route::patch('vehicles/{vehicle}', [VehicleController::class, 'update']);
+
     // Authors are read only: list and show
     Route::apiResource('authors', AuthorsController::class)->only(['index', 'show']);
 

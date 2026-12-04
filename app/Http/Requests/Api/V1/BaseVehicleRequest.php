@@ -22,8 +22,10 @@ class BaseVehicleRequest extends FormRequest
 
         $attributes = $data['attributes'];
 
-        $attributes['user_id'] = $data['relationships']['user']['data']['id'];
+        if (isset($data['relationships']['user']['data']['id'])) {
+            $attributes['user_id'] = $data['relationships']['user']['data']['id'];
+        }
 
         return $attributes;
     }
-}
+}   

@@ -7,6 +7,7 @@ use App\Http\Resources\V1\VehicleResource;
 use App\Http\Filters\V1\VehicleFilter;
 use App\Http\Requests\Api\V1\StoreVehicleRequest;
 use App\Http\Requests\Api\V1\ReplaceVehicleRequest;
+use App\Http\Requests\Api\V1\UpdateVehicleRequest;
 use Illuminate\Http\Response;
 
 /**
@@ -70,6 +71,18 @@ class VehicleController extends APIController
      */
     public function replace(ReplaceVehicleRequest $request, Vehicle $vehicle)
     {
+        $vehicle->update($request->mappedAttributes());
+
+        return new VehicleResource($vehicle);
+    }
+
+    /**
+     * PATCH /api/v1/vehicles/{vehicle}
+     * Updates only the fields that were sent.
+     */
+    public function update(UpdateVehicleRequest $request, Vehicle $vehicle)
+    {
+        // mappedAttributes() returns only the keys present in the request
         $vehicle->update($request->mappedAttributes());
 
         return new VehicleResource($vehicle);
