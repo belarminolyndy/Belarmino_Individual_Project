@@ -7,6 +7,12 @@ namespace App\Http\Filters\V1;
  */
 class VehicleFilter extends QueryFilter
 {
+    protected array $sortable = [
+        'vehicle',
+        'status',
+        'createdAt' => 'created_at',
+        'updatedAt' => 'updated_at',
+    ];
     /**
      * ?createdAt=2026-08-19          one day
      * ?createdAt=2026-08-01,2026-08-31  a date range (from,to)

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Resources\V1\UserResource;
+use App\Http\Filters\V1\AuthorFilter;
 use App\Models\User;
 
 /**
@@ -14,16 +15,23 @@ class AuthorsController extends APIController
      * GET /api/v1/authors
      * Lists only users who own at least one vehicle, 15 per page.
      */
-    public function index()
+    public function index(AuthorFilter $filters)
     {
         // ?include=vehicles: eager load the author's vehicles
         if ($this->include('vehicles')) {
             return UserResource::collection(
-                User::has('vehicles')->with('vehicles')->paginate()
+                User::has('vehicles')
+                    ->with('vehicles')
+                    ->filter($filters)
+                    ->paginate()
             );
         }
 
-        return UserResource::collection(User::has('vehicles')->paginate());
+        return UserResource::collection(
+            User::has('vehicles')
+                ->filter($filters)
+                ->paginate()
+        );
     }
 
     /**

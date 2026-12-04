@@ -16,7 +16,10 @@ abstract class QueryFilter
 
     // The incoming request, which holds the query-string parameters
     protected Request $request;
-
+    
+    // Columns that child filters are allowed to sort by
+    protected array $sortable = [];
+    
     public function __construct(Request $request)
     {
         $this->request = $request;
@@ -38,5 +41,36 @@ abstract class QueryFilter
         }
 
         return $builder;
+    }
+
+    /**
+     * ?sort=name                 ascending
+     * ?sort=-createdAt           descending
+     * ?sort=status,vehicle       multiple columns
+     */
+    protected function sort($value): void
+    {
+        $sortAttributes = explode(',', $value);
+
+        foreach ($sortAttributes as $sortAttribute) {
+            $direction = 'asc';
+
+            // A leading minus means descending order
+            if (str_starts_with($sortAttribute, '-')) {
+                $direction = 'desc';
+                $sortAttribute = substr($sortAttribute, 1);
+            }
+
+            // Ignore anything that is not on the whitelist
+            if (!in_array($sortAttribute, $this->sortable, true)
+                && !array_key_exists($sortAttribute, $this->sortable)) {
+                continue;
+            }
+
+            // Translate the public name to the real column
+            $columnName = $this->sortable[$sortAttribute] ?? $sortAttribute;
+
+            $this->builder->orderBy($columnName, $direction);
+        }
     }
 }
