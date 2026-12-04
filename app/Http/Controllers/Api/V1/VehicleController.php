@@ -6,6 +6,7 @@ use App\Models\Vehicle;
 use App\Http\Resources\V1\VehicleResource;
 use App\Http\Filters\V1\VehicleFilter;
 use App\Http\Requests\Api\V1\StoreVehicleRequest;
+use App\Http\Requests\Api\V1\ReplaceVehicleRequest;
 use Illuminate\Http\Response;
 
 /**
@@ -19,7 +20,6 @@ class VehicleController extends APIController
      */
     public function index(VehicleFilter $filters)
     {
-        // Apply the filters from the URL (?status=A, ?vehicle=..., ?include=author...)
         return VehicleResource::collection(
             Vehicle::filter($filters)->paginate()
         );
@@ -31,7 +31,6 @@ class VehicleController extends APIController
      */
     public function show(Vehicle $vehicle)
     {
-        // ?include=author: load the user of this vehicle
         if ($this->include('author')) {
             return new VehicleResource($vehicle->load('user'));
         }
@@ -63,5 +62,16 @@ class VehicleController extends APIController
         $vehicle->delete();
 
         return $this->ok('Vehicle successfully deleted');
+    }
+
+    /**
+     * PUT /api/v1/vehicles/{vehicle}
+     * Replaces the whole vehicle.
+     */
+    public function replace(ReplaceVehicleRequest $request, Vehicle $vehicle)
+    {
+        $vehicle->update($request->mappedAttributes());
+
+        return new VehicleResource($vehicle);
     }
 }

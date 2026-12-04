@@ -23,6 +23,9 @@ Route::middleware('auth:api')->group(function () {
     // GET /vehicles (list), GET /vehicles/{vehicle} (one vehicle), POST /vehicles (create)
     Route::apiResource('vehicles', VehicleController::class)->only(['index', 'show', 'store', 'destroy']);
 
+    // PUT replaces the whole vehicle (our own method name: replace)
+    Route::put('vehicles/{vehicle}', [VehicleController::class, 'replace']);
+
     // Authors are read only: list and show
     Route::apiResource('authors', AuthorsController::class)->only(['index', 'show']);
 
