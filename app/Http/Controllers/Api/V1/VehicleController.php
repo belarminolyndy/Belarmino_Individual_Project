@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Models\Vehicle;
 use App\Http\Resources\V1\VehicleResource;
+use App\Http\Filters\V1\VehicleFilter;
 
 /**
  * Handles API requests for vehicles.
@@ -14,14 +15,12 @@ class VehicleController extends APIController
      * GET /api/v1/vehicles
      * Returns a paginated list of vehicles.
      */
-    public function index()
+    public function index(VehicleFilter $filters)
     {
-        // ?include=author: eager load the users in one extra query
-        if ($this->include('author')) {
-            return VehicleResource::collection(Vehicle::with('user')->paginate());
-        }
-
-        return VehicleResource::collection(Vehicle::paginate());
+        // Apply the filters from the URL (?status=A, ?vehicle=..., ?include=author...)
+        return VehicleResource::collection(
+            Vehicle::filter($filters)->paginate()
+        );
     }
 
     /**
