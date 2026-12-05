@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -13,57 +12,54 @@ use App\Http\Filters\V1\QueryFilter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
+use App\Permissions\V1\Abilities;
 
-
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'is_manager'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements JWTSubject
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_manager' => 'boolean',
         ];
     }
-        /**
-     * The vehicles written by this user (one user has many vehicles).
-     */
+
     public function vehicles(): HasMany
     {
         return $this->hasMany(Vehicle::class);
     }
 
-    /**
-     * Query scope: User::filter($filters) applies the filters sent in the URL.
-     */
     public function scopeFilter(Builder $builder, QueryFilter $filters): Builder
     {
         return $filters->apply($builder);
     }
-
-    /**
-     * Get the identifier that will be stored in the subject claim of the JWT.
-     */
 
     public function getJWTIdentifier()
     {
         return $this->getKey();
     }
 
-    /**
-     * Return a key value array, containing any custom claims to be added to the JWT.
-     */
     public function getJWTCustomClaims()
     {
-        return [];
+        return [
+            'abilities' => Abilities::getAbilities($this),
+        ];
+    }
+
+    public function tokenCan(string $ability): bool
+    {
+        try {
+            $abilities = auth('api')->payload()->get('abilities') ?? [];
+        } catch (\Throwable $e) {
+            return false;
+        }
+
+        return in_array($ability, $abilities, true);
     }
 }

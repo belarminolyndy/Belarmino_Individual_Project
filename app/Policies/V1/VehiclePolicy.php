@@ -4,7 +4,7 @@ namespace App\Policies\V1;
 
 use App\Models\User;
 use App\Models\Vehicle;
-use Illuminate\Auth\Access\Response;
+use App\Permissions\V1\Abilities;
 
 class VehiclePolicy
 {
@@ -29,7 +29,8 @@ class VehiclePolicy
      */
     public function create(User $user): bool
     {
-        return false;
+        return $user->tokenCan(Abilities::CreateVehicle)
+            || $user->tokenCan(Abilities::CreateOwnVehicle);
     }
 
     /**
@@ -37,7 +38,19 @@ class VehiclePolicy
      */
     public function update(User $user, Vehicle $vehicle): bool
     {
-        return $user->id === $vehicle->user_id;
+        return $user->tokenCan(Abilities::UpdateVehicle)
+            || (
+                $user->tokenCan(Abilities::UpdateOwnVehicle)
+                && $user->id === $vehicle->user_id
+            );
+    }
+
+    /**
+     * Determine whether the user can replace the model.
+     */
+    public function replace(User $user, Vehicle $vehicle): bool
+    {
+        return $user->tokenCan(Abilities::ReplaceVehicle);
     }
 
     /**
@@ -45,20 +58,18 @@ class VehiclePolicy
      */
     public function delete(User $user, Vehicle $vehicle): bool
     {
-        return false;
+        return $user->tokenCan(Abilities::DeleteVehicle)
+            || (
+                $user->tokenCan(Abilities::DeleteOwnVehicle)
+                && $user->id === $vehicle->user_id
+            );
     }
 
-    /**
-     * Determine whether the user can restore the model.
-     */
     public function restore(User $user, Vehicle $vehicle): bool
     {
         return false;
     }
 
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
     public function forceDelete(User $user, Vehicle $vehicle): bool
     {
         return false;
