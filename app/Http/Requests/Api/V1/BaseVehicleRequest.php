@@ -16,16 +16,18 @@ class BaseVehicleRequest extends FormRequest
         return [];
     }
 
+    
     public function mappedAttributes(): array
     {
         $data = $this->validated()['data'];
 
-        $attributes = $data['attributes'];
+        $attributes = $data['attributes'] ?? [];
 
         if (isset($data['relationships']['user']['data']['id'])) {
-            $attributes['user_id'] = $data['relationships']['user']['data']['id'];
-        }
+          $attributes['user_id'] = $data['relationships']['user']['data']['id'];
+     }
 
-        return $attributes;
+      return $attributes;
     }
+
 }   
