@@ -6,9 +6,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Http\Resources\V1\VehicleResource;
 
-/**
- * Transforms a User model into the JSON structure our API returns.
- */
 class UserResource extends JsonResource
 {
     public function toArray(Request $request): array
@@ -19,21 +16,23 @@ class UserResource extends JsonResource
             'attributes' => [
                 'name' => $this->name,
                 'email' => $this->email,
+                'isManager' => (bool) $this->is_manager,
 
-                // These fields appear only on the authors and users endpoints
                 $this->mergeWhen($request->routeIs(['authors.*', 'users.*']), [
                     'emailVerifiedAt' => $this->email_verified_at,
                     'createdAt' => $this->created_at,
                     'updatedAt' => $this->updated_at,
                 ]),
             ],
-            
-            // The vehicles array, present only when requested with ?include=vehicles
-            'includes' => VehicleResource::collection($this->whenLoaded('vehicles')),
 
-            // Link to this user
+            'includes' => VehicleResource::collection(
+                $this->whenLoaded('vehicles')
+            ),
+
             'links' => [
-                'self' => route('authors.show', ['author' => $this->id]),
+                'self' => $request->routeIs('users.*')
+                    ? route('users.show', ['user' => $this->id])
+                    : route('authors.show', ['author' => $this->id]),
             ],
         ];
     }
