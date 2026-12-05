@@ -2,9 +2,6 @@
 
 namespace App\Http\Requests\Api\V1;
 
-/**
- * Validates the body of PUT /vehicles/{vehicle}: every field is required.
- */
 class ReplaceVehicleRequest extends BaseVehicleRequest
 {
     public function authorize(): bool
@@ -12,9 +9,6 @@ class ReplaceVehicleRequest extends BaseVehicleRequest
         return true;
     }
 
-    /**
-     * PUT replaces the whole resource, so nothing may be missing.
-     */
     public function rules(): array
     {
         return [
@@ -23,10 +17,6 @@ class ReplaceVehicleRequest extends BaseVehicleRequest
             'data.attributes.vehicle' => 'required|string',
             'data.attributes.description' => 'required|string',
             'data.attributes.status' => 'required|string|in:A,C,H,X',
-            'data.relationships' => 'required|array',
-            'data.relationships.user' => 'required|array',
-            'data.relationships.user.data' => 'required|array',
-            'data.relationships.user.data.id' => 'required|integer|exists:users,id',
         ];
     }
 }

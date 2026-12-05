@@ -33,5 +33,14 @@ Route::middleware('auth:api')->group(function () {
     Route::apiResource('authors', AuthorsController::class)->only(['index', 'show']);
 
     // Vehicles of one user
-    Route::apiResource('users.vehicles', UserVehiclesController::class)->only(['index']);
+   
+    Route::scopeBindings()->group(function () {
+        Route::get('users/{user}/vehicles', [UserVehiclesController::class, 'index']);
+        Route::post('users/{user}/vehicles', [UserVehiclesController::class, 'store']);
+
+        Route::put('users/{user}/vehicles/{vehicle}', [UserVehiclesController::class, 'replace']);
+        Route::patch('users/{user}/vehicles/{vehicle}', [UserVehiclesController::class, 'update']);
+        Route::delete('users/{user}/vehicles/{vehicle}', [UserVehiclesController::class, 'destroy']);
+    });
+
 });
