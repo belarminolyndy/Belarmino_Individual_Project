@@ -15,12 +15,7 @@ Route::prefix('auth')->group(function () {
 
 // Protected routes: the auth:api middleware rejects requests without a valid token (401)
 Route::middleware('auth:api')->group(function () {
-    Route::prefix('auth')->group(function () {
-        Route::post('logout', [AuthController::class, 'logout']);
-        Route::get('me', [AuthController::class, 'me']);
-        Route::post('refresh', [AuthController::class, 'refresh']);
-    });
-
+    
     // GET /vehicles (list), GET /vehicles/{vehicle} (one vehicle), POST /vehicles (create)
     Route::apiResource('vehicles', VehicleController::class)->only(['index', 'show', 'store', 'destroy']);
 
