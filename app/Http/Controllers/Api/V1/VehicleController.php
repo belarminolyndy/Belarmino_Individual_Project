@@ -82,7 +82,10 @@ class VehicleController extends APIController
      */
     public function update(UpdateVehicleRequest $request, Vehicle $vehicle)
     {
-        // mappedAttributes() returns only the keys present in the request
+        if (!$this->isAble('update', $vehicle)) {
+            return $this->notAuthorized('You are not authorized to update this vehicle.');
+        }
+
         $vehicle->update($request->mappedAttributes());
 
         return new VehicleResource($vehicle);
