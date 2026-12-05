@@ -24,8 +24,8 @@ class UpdateVehicleRequest extends BaseVehicleRequest
             'data.relationships.user.data.id' => 'sometimes|integer|exists:users,id',
         ];
 
-        // Regular users cannot change the author of their vehicles.
-        if ($this->user()->tokenCan(Abilities::UpdateOwnVehicle)) {
+        // Deny changing the vehicle owner by default.
+        if (!$this->user()->tokenCan(Abilities::UpdateVehicle)) {
             $rules['data.relationships.user.data.id'] = 'prohibited';
         }
 

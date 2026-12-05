@@ -16,8 +16,6 @@ class BaseVehicleRequest extends FormRequest
         return [];
     }
 
-    
-    
     public function mappedAttributes(array $additional = []): array
     {
         $data = $this->validated()['data'];
@@ -42,5 +40,4 @@ class BaseVehicleRequest extends FormRequest
 
         return $attributes;
     }
-
-}   
+}
