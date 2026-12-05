@@ -10,12 +10,28 @@ use App\Traits\ApiResponses;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
+/**
+ * Handles user authentication.
+ *
+ * @group Authentication
+ *
+ * APIs for registering, logging in, and managing authentication tokens.
+ */
 class AuthController extends Controller
 {
     // Gives this controller the ok(), success() and error() response helpers
     use ApiResponses;
 
-    // User Registration: creates the account and logs the user in immediately
+    /**
+     * Register a new user.
+     *
+     * @bodyParam name string required The user's name. Example: Juan Dela Cruz
+     * @bodyParam email string required The user's email address. Example: juan@example.com
+     * @bodyParam password string required The user's password. Example: password123
+     *
+     * @response 200 scenario="Registered successfully" {"data":{"access_token":"your-token","token_type":"bearer","expires_in":3600},"message":"Registered successfully","status":200}
+     * @response 422 scenario="Validation error"
+     */
     public function register(RegisterUserRequest $request)
     {
         // Create the user. The password is hashed (bcrypt) before it is stored.
@@ -31,7 +47,16 @@ class AuthController extends Controller
         return $this->ok('Registered successfully', $this->formatToken($token));
     }
 
-    // Login: checks the credentials and returns a token when they are correct
+    /**
+     * Log in an existing user.
+     *
+     * @bodyParam email string required The user's email address. Example: juan@example.com
+     * @bodyParam password string required The user's password. Example: password123
+     *
+     * @response 200 scenario="Login successful" {"data":{"access_token":"your-token","token_type":"bearer","expires_in":3600},"message":"Login successful","status":200}
+     * @response 401 scenario="Invalid credentials" {"message":"Invalid credentials","status":401}
+     * @response 422 scenario="Validation error"
+     */
     public function login(LoginUserRequest $request)
     {
         $credentials = $request->only('email', 'password');
@@ -44,7 +69,14 @@ class AuthController extends Controller
         return $this->ok('Login successful', $this->formatToken($token));
     }
 
-    // Verifying/reading an existing token: returns the user that owns the Bearer token
+    /**
+     * Retrieve the authenticated user.
+     *
+     * @authenticated
+     *
+     * @response 200 scenario="User retrieved"
+     * @response 401 scenario="Unauthenticated"
+     */
     public function me()
     {
         return $this->ok('User retrieved', Auth::guard('api')->user());
@@ -68,14 +100,27 @@ class AuthController extends Controller
         ];
     }
 
-    // Revoking Authentication Tokens (invalidating/blacklisting):
-    // refresh() blacklists the current token and returns a brand-new one
+    /**
+     * Refresh the current authentication token.
+     *
+     * @authenticated
+     *
+     * @response 200 scenario="Token refreshed"
+     * @response 401 scenario="Unauthenticated"
+     */
     public function refresh()
     {
         return $this->ok('Token refreshed', $this->formatToken(Auth::guard('api')->refresh()));
     }
 
-    // Logout: blacklists the current token so it can never be used again
+    /**
+     * Log out the authenticated user.
+     *
+     * @authenticated
+     *
+     * @response 200 scenario="Successfully logged out" {"data":null,"message":"Successfully logged out","status":200}
+     * @response 401 scenario="Unauthenticated"
+     */
     public function logout()
     {
         Auth::guard('api')->logout();

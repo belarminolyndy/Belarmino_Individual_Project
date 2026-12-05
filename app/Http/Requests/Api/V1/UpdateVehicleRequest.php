@@ -25,7 +25,7 @@ class UpdateVehicleRequest extends BaseVehicleRequest
         ];
 
         // Deny changing the vehicle owner by default.
-        if (!$this->user()->tokenCan(Abilities::UpdateVehicle)) {
+        if (!$this->user()?->tokenCan(Abilities::UpdateVehicle)) {
             $rules['data.relationships.user.data.id'] = 'prohibited';
         }
 

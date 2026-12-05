@@ -11,10 +11,24 @@ use App\Models\User;
 use App\Models\Vehicle;
 use Illuminate\Http\Response;
 
+/**
+ * Manages vehicles belonging to specific users.
+ *
+ * @group User Vehicles
+ *
+ * APIs for managing vehicles associated with a user account.
+ */
 class UserVehiclesController extends APIController
 {
     /**
-     * GET /api/v1/users/{user}/vehicles
+     * Display vehicles belonging to the specified user.
+     *
+     * @authenticated
+     * @urlParam user integer required The ID of the user. Example: 1
+     * @queryParam filter[vehicle] string Filter vehicles by name. Example: Toyota
+     *
+     * @response 200 scenario="Success"
+     * @response 404 scenario="User not found"
      */
     public function index(User $user, VehicleFilter $filters)
     {
@@ -24,7 +38,17 @@ class UserVehiclesController extends APIController
     }
 
     /**
-     * POST /api/v1/users/{user}/vehicles
+     * Create a vehicle under the specified user.
+     *
+     * @authenticated
+     * @urlParam user integer required The ID of the user. Example: 1
+     * @bodyParam data.attributes.vehicle string required The vehicle name. Example: Toyota Vios
+     * @bodyParam data.attributes.description string required The vehicle description. Example: White sedan, 2022 model.
+     * @bodyParam data.attributes.status string required The vehicle status: A, H, C, or X. Example: A
+     *
+     * @response 201 scenario="Created"
+     * @response 403 scenario="Forbidden"
+     * @response 422 scenario="Validation error"
      */
     public function store(StoreVehicleRequest $request, User $user)
     {
@@ -48,9 +72,20 @@ class UserVehiclesController extends APIController
             ->response()
             ->setStatusCode(Response::HTTP_CREATED);
     }
-    
+
     /**
-    * PUT /api/v1/users/{user}/vehicles/{vehicle}
+     * Replace a vehicle belonging to the specified user.
+     *
+     * @authenticated
+     * @urlParam user integer required The ID of the user. Example: 1
+     * @urlParam vehicle integer required The ID of the vehicle. Example: 1
+     * @bodyParam data.attributes.vehicle string required The vehicle name. Example: Toyota Vios
+     * @bodyParam data.attributes.description string required The vehicle description. Example: White sedan, 2022 model.
+     * @bodyParam data.attributes.status string required The vehicle status: A, H, C, or X. Example: A
+     *
+     * @response 200 scenario="Replaced"
+     * @response 403 scenario="Forbidden"
+     * @response 422 scenario="Validation error"
      */
     public function replace(
         ReplaceVehicleRequest $request,
@@ -68,12 +103,22 @@ class UserVehiclesController extends APIController
         return new VehicleResource($vehicle);
     }
 
-
     /**
-    * PATCH /api/v1/users/{user}/vehicles/{vehicle}
-    */
+     * Update a vehicle belonging to the specified user.
+     *
+     * @authenticated
+     * @urlParam user integer required The ID of the user. Example: 1
+     * @urlParam vehicle integer required The ID of the vehicle. Example: 1
+     * @bodyParam data.attributes.vehicle string The vehicle name. Example: Toyota Vios
+     * @bodyParam data.attributes.description string The vehicle description. Example: White sedan, 2022 model.
+     * @bodyParam data.attributes.status string The vehicle status: A, H, C, or X. Example: A
+     *
+     * @response 200 scenario="Updated"
+     * @response 403 scenario="Forbidden"
+     * @response 422 scenario="Validation error"
+     */
     public function update(
-       UpdateVehicleRequest $request,
+        UpdateVehicleRequest $request,
         User $user,
         Vehicle $vehicle
     ) {
@@ -87,8 +132,16 @@ class UserVehiclesController extends APIController
     }
 
     /**
-    * DELETE /api/v1/users/{user}/vehicles/{vehicle}
-    */
+     * Delete a vehicle belonging to the specified user.
+     *
+     * @authenticated
+     * @urlParam user integer required The ID of the user. Example: 1
+     * @urlParam vehicle integer required The ID of the vehicle. Example: 1
+     *
+     * @response 200 scenario="Deleted" {"message":"Vehicle successfully deleted","status":200}
+     * @response 403 scenario="Forbidden"
+     * @response 404 scenario="Vehicle not found"
+     */
     public function destroy(User $user, Vehicle $vehicle)
     {
         if (!$this->isAble('delete', $vehicle)) {
@@ -99,5 +152,4 @@ class UserVehiclesController extends APIController
 
         return $this->ok('Vehicle successfully deleted');
     }
-
 }

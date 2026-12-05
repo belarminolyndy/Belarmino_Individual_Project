@@ -6,6 +6,11 @@ use App\Permissions\V1\Abilities;
 
 class StoreVehicleRequest extends BaseVehicleRequest
 {
+    public function authorize(): bool
+    {
+        return true;
+    }
+
     public function rules(): array
     {
         $user = $this->user();
@@ -17,8 +22,8 @@ class StoreVehicleRequest extends BaseVehicleRequest
         ];
 
         // Regular users may only create vehicles for themselves.
-        if (!$user->tokenCan(Abilities::CreateVehicle)) {
-            $userRule[] = 'in:' . $user->id;
+        if (!$user?->tokenCan(Abilities::CreateVehicle)) {
+            $userRule[] = 'in:' . ($user?->id ?? 0);
         }
 
         return [
@@ -41,5 +46,37 @@ class StoreVehicleRequest extends BaseVehicleRequest
         }
 
         return $attributes;
+    }
+
+    public function bodyParameters(): array
+    {
+        $documentation = [
+            'data.attributes.vehicle' => [
+                'description' => 'The vehicle name.',
+                'example' => 'Toyota Vios',
+            ],
+            'data.attributes.description' => [
+                'description' => 'The vehicle description.',
+                'example' => 'White sedan, 2022 model.',
+            ],
+            'data.attributes.status' => [
+                'description' => 'The vehicle status: A, H, C, or X.',
+                'example' => 'A',
+            ],
+        ];
+
+        if ($this->is('api/v1/users/*/vehicles')) {
+            $documentation['user'] = [
+                'description' => 'The ID of the user from the URL.',
+                'example' => 1,
+            ];
+        } else {
+            $documentation['data.relationships.user.data.id'] = [
+                'description' => 'The ID of the user assigned to the vehicle.',
+                'example' => 1,
+            ];
+        }
+
+        return $documentation;
     }
 }

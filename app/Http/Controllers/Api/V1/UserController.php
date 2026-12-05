@@ -12,9 +12,23 @@ use Illuminate\Http\Response;
 
 /**
  * User management for managers: list, create, show, replace, update and delete users.
+ *
+ * @group Users
+ *
+ * APIs for managing user accounts.
  */
 class UserController extends APIController
 {
+    /**
+     * Display a listing of users.
+     *
+     * @authenticated
+     * @queryParam filter[name] string Filter users by name. Example: Juan
+     * @queryParam filter[email] string Filter users by email. Example: juan@example.com
+     *
+     * @response 200 scenario="Success"
+     * @response 403 scenario="Forbidden"
+     */
     public function index(UserFilter $filters)
     {
         if ($this->isAble('index', User::class)) {
@@ -24,6 +38,18 @@ class UserController extends APIController
         return $this->notAuthorized('You are not authorized to view users.');
     }
 
+    /**
+     * Create a new user.
+     *
+     * @authenticated
+     * @bodyParam name string required The user's name. Example: Juan Dela Cruz
+     * @bodyParam email string required The user's email. Example: juan@example.com
+     * @bodyParam password string required The user's password. Example: password123
+     *
+     * @response 201 scenario="Created"
+     * @response 403 scenario="Forbidden"
+     * @response 422 scenario="Validation error"
+     */
     public function store(StoreUserRequest $request)
     {
         if ($this->isAble('store', User::class)) {
@@ -37,6 +63,16 @@ class UserController extends APIController
         return $this->notAuthorized('You are not authorized to create that resource.');
     }
 
+    /**
+     * Display the specified user.
+     *
+     * @authenticated
+     * @urlParam user integer required The ID of the user. Example: 1
+     * @queryParam include string Include related resources. Example: vehicles
+     *
+     * @response 200 scenario="Success"
+     * @response 404 scenario="User not found"
+     */
     public function show(User $user)
     {
         if ($this->include('vehicles')) {
@@ -46,6 +82,19 @@ class UserController extends APIController
         return new UserResource($user);
     }
 
+    /**
+     * Update the specified user.
+     *
+     * @authenticated
+     * @urlParam user integer required The ID of the user. Example: 1
+     * @bodyParam name string The user's name. Example: Juan Dela Cruz
+     * @bodyParam email string The user's email. Example: juan@example.com
+     * @bodyParam password string The user's password. Example: newpassword123
+     *
+     * @response 200 scenario="Updated"
+     * @response 403 scenario="Forbidden"
+     * @response 422 scenario="Validation error"
+     */
     public function update(UpdateUserRequest $request, User $user)
     {
         if ($this->isAble('update', $user)) {
@@ -57,6 +106,19 @@ class UserController extends APIController
         return $this->notAuthorized('You are not authorized to update that resource.');
     }
 
+    /**
+     * Replace the specified user.
+     *
+     * @authenticated
+     * @urlParam user integer required The ID of the user. Example: 1
+     * @bodyParam name string required The user's name. Example: Juan Dela Cruz
+     * @bodyParam email string required The user's email. Example: juan@example.com
+     * @bodyParam password string required The user's password. Example: password123
+     *
+     * @response 200 scenario="Replaced"
+     * @response 403 scenario="Forbidden"
+     * @response 422 scenario="Validation error"
+     */
     public function replace(ReplaceUserRequest $request, User $user)
     {
         if ($this->isAble('replace', $user)) {
@@ -68,6 +130,16 @@ class UserController extends APIController
         return $this->notAuthorized('You are not authorized to replace that resource.');
     }
 
+    /**
+     * Delete the specified user.
+     *
+     * @authenticated
+     * @urlParam user integer required The ID of the user. Example: 1
+     *
+     * @response 200 scenario="Deleted" {"message":"User successfully deleted","status":200}
+     * @response 403 scenario="Forbidden"
+     * @response 404 scenario="User not found"
+     */
     public function destroy(User $user)
     {
         if ($this->isAble('delete', $user)) {
